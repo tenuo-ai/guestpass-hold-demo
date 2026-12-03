@@ -4,7 +4,7 @@ This repository has one test. It passes on a Mac and fails on the Linux runner. 
 
 There is no SSH and no shell. Your agent connects with a key you made, and the job uploads a signed record of every file it read and every command it ran.
 
-> **Pre-release.** The step is `guestpass hold`, from [guestpass](https://github.com/tenuo-ai/guestpass). No guestpass release includes it yet, so the step builds guestpass on the runner first, which takes some minutes. A release will bundle the binary.
+> **Pre-release.** The step is `guestpass hold`, from [guestpass](https://github.com/tenuo-ai/guestpass). No guestpass release includes it yet, so the step builds guestpass on the runner first, which takes about four minutes before the connect line appears. A release will bundle the binary.
 
 ## Try it
 
@@ -96,8 +96,11 @@ Every job that reaches the step uploads an artifact named `guestpass-record-…`
 
 ```sh
 gh run download RUN_ID
-guestpass verify-session guestpass-record-*/record.json --root KEY_THE_RECORD_NAMES
+guestpass verify-session guestpass-record-test-0/record.json \
+  --root "$(jq -r .root guestpass-record-test-0/record.json)"
 ```
+
+That checks that nothing in the record was changed after the key it names signed it. For this job it lists eight calls allowed and completed, one refused if your agent asked for something that was not listed, and that the guest ended the session.
 
 ## What this does not protect against
 
