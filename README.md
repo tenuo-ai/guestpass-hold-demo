@@ -17,6 +17,7 @@ npm install -g @tenuo/guestpass
 1. **Make a key.** It stays on your machine; the command prints its public half.
 
    ```sh
+   mkdir -m 700 -p ~/.guestpass
    guestpass identity --out ~/.guestpass/ci.key
    ```
 
@@ -38,7 +39,7 @@ npm install -g @tenuo/guestpass
    guestpass connect guestpass2:… --identity ~/.guestpass/ci.key --claude
    ```
 
-   Only your key can use that line, so it can sit in a public log.
+   Only your key can use that line, so it can sit in a public log. Keep the `Host evidence key:` value that `guestpass connect` prints on stderr to verify the record afterward.
 
 5. **Ask.** For example: *"The test passes on my Mac and fails on this runner. Find out why."* Your agent can rerun the test on the runner, list `src`, and read the source and the test output. When it has the answer it calls `guestpass_done`, and the job ends.
 
@@ -97,10 +98,10 @@ Every job that reaches the step uploads an artifact named `guestpass-record-…`
 ```sh
 gh run download RUN_ID
 guestpass verify-session guestpass-record-test-0/record.json \
-  --root "$(jq -r .root guestpass-record-test-0/record.json)"
+  --root SESSION_ROOT_KEY
 ```
 
-That checks that nothing in the record was changed after the key it names signed it. For this job it lists eight calls allowed and completed, one refused if your agent asked for something that was not listed, and that the guest ended the session.
+Pass the `Host evidence key` that `guestpass connect` printed on stderr (rather than taking `.root` from the downloaded file itself). That checks that nothing in the record was changed after the runner that served your session signed it. For this job it lists each allowed call, any refused out-of-scope attempt, and that the guest ended the session.
 
 ## What this does not protect against
 
