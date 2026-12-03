@@ -1,0 +1,47 @@
+name: ci
+
+# Started by hand: the test below fails on purpose on a Linux runner, and
+# the failed job then keeps its runner for a while.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to keep the runner after the failure (1 to 60)
+        required: false
+        default: "15"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Passes on a Mac, fails here. The output is kept in a file so that
+      # it can be offered below.
+      - name: Test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-output.log
+
+      # Only after a failure: the runner is kept, and the key named in the
+      # repository variable GUESTPASS_KEY may read these files and run
+      # these commands on it. Nothing else.
+      - name: Keep the runner for my agent
+        if: failure()
+        uses: ./
+        with:
+          admit: ${{ vars.GUESTPASS_KEY }}
+          read: |
+            package.json
+            src/index.js
+            src/config.js
+            test/settings.test.js
+            test-output.log
+          run: |
+            ["node","--test"]
+            ["ls","-la","src"]
+            ["node","--version"]
+          minutes: ${{ inputs.minutes }}

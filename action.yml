@@ -1,0 +1,65 @@
+name: guestpass hold
+description: >-
+  Keep a failed job's runner for your AI agent: the files and exact commands
+  you list, one named key, a signed record.
+author: Tenuo
+branding:
+  icon: pause-circle
+  color: blue
+
+# A thin entry point. The work is done by the action of the same name in
+# tenuo-ai/guestpass, pinned to one commit. No release has that action yet
+# (v0.1.9 is older), so at this commit it builds guestpass on the runner,
+# which takes some minutes. A release bundles the Linux binaries: pin the
+# release's commit here once there is one.
+inputs:
+  admit:
+    description: >
+      The public keys to let in, one to a line: what `guestpass identity`
+      prints on the machine that will connect. A public key is not a
+      secret; a repository variable is a good place for it.
+    required: true
+  read:
+    description: Files to offer, one to a line, as paths inside `project`.
+    required: false
+    default: ""
+  run:
+    description: >
+      Commands to offer, one to a line, each a JSON array of its exact
+      words, such as `["npm","test"]`. A command runs offline, in a sandbox,
+      without the job's secrets in its environment.
+    required: false
+    default: ""
+  project:
+    description: The directory the files and commands are in.
+    required: false
+    default: "."
+  minutes:
+    description: How long the runner is kept at most, from 1 to 60.
+    required: false
+    default: "15"
+  artifact:
+    description: >
+      The name of the artifact the record is uploaded as. By default
+      `guestpass-record-` with the job's name and its place in the matrix.
+    required: false
+    default: ""
+  allow-forks:
+    description: >
+      `true` to run for a pull request from another repository. There the
+      code and this step's inputs are that repository's.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: tenuo-ai/guestpass/actions/hold@ac31a5f8ac1d1d81dde8a72d0f2ea9a46ac2b5e3 # main, 2026-12-02
+      with:
+        admit: ${{ inputs.admit }}
+        read: ${{ inputs.read }}
+        run: ${{ inputs.run }}
+        project: ${{ inputs.project }}
+        minutes: ${{ inputs.minutes }}
+        artifact: ${{ inputs.artifact }}
+        allow-forks: ${{ inputs.allow-forks }}
