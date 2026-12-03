@@ -54,7 +54,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: tenuo-ai/guestpass/actions/hold@6cce80dc016672c280fb253fb8b56dd9e1983c9a # main, 2026-12-03
+    - uses: tenuo-ai/guestpass/actions/hold@b64cfee055e2f07c5e2913aa369e2a7ed6646a58 # main, 2026-12-03
       with:
         admit: ${{ inputs.admit }}
         read: ${{ inputs.read }}
