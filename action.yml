@@ -11,8 +11,7 @@ branding:
 # tenuo-ai/guestpass, pinned to one commit. No release has that action yet
 # (v0.1.9 is older), so at this commit it builds guestpass on the runner,
 # which takes about four minutes. A release bundles the Linux binaries:
-# pin the release's commit here once there is one, and drop the `env`
-# below with it.
+# pin the release's commit here once there is one.
 inputs:
   admit:
     description: >
@@ -55,12 +54,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: tenuo-ai/guestpass/actions/hold@ac31a5f8ac1d1d81dde8a72d0f2ea9a46ac2b5e3 # main, 2026-12-02
-      # The guestpass built on the runner is a debugging build, and at this
-      # commit it needs more than the default thread stack to run a shared
-      # command. A release build does not.
-      env:
-        RUST_MIN_STACK: "8388608"
+    - uses: tenuo-ai/guestpass/actions/hold@6cce80dc016672c280fb253fb8b56dd9e1983c9a # main, 2026-12-03
       with:
         admit: ${{ inputs.admit }}
         read: ${{ inputs.read }}
