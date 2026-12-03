@@ -2,9 +2,11 @@
   "name": "guestpass-hold-demo",
   "version": "0.0.0",
   "private": true,
-  "description": "A test that passes on a Mac and fails on a Linux runner, to try guestpass hold on.",
+  "description": "A test that passes on your machine and fails on the GitHub Actions runner, to try guestpass hold on.",
   "license": "Apache-2.0",
   "scripts": {
+    "build": "node scripts/changes.js",
+    "pretest": "npm run build",
     "test": "node --test"
   }
 }

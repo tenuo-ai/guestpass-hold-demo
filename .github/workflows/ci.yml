@@ -1,7 +1,7 @@
 name: ci
 
-# Started by hand: the test below fails on purpose on a Linux runner, and
-# the failed job then keeps its runner for a while.
+# Started by hand: the test below passes on your machine and fails on the
+# runner, and the failed job then keeps its runner for a while.
 on:
   workflow_dispatch:
     inputs:
@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      # Passes on a Mac, fails here. The output is kept in a file so that
-      # it can be offered below.
+      # Passes on your machine, fails here. The output is kept in a file so
+      # that it can be offered below.
       - name: Test
         run: |
           set -o pipefail
@@ -36,12 +36,13 @@ jobs:
           admit: ${{ vars.GUESTPASS_KEY }}
           read: |
             package.json
-            src/index.js
-            src/config.js
-            test/settings.test.js
+            scripts/changes.js
+            src/about.js
+            test/about.test.js
+            dist/changes.json
             test-output.log
           run: |
-            ["node","--test"]
-            ["ls","-la","src"]
+            ["npm","test"]
+            ["git","log","--oneline","-5"]
             ["node","--version"]
           minutes: ${{ inputs.minutes }}

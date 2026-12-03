@@ -10,8 +10,7 @@ test('a request starts from the defaults', () => {
 });
 
 test('a caller changes only what it names', () => {
-  assert.equal(settings({ retries: 5 }).retries, 5);
-  assert.equal(settings({ retries: 5 }).timeoutMs, 5000);
+  assert.equal(settings({ timeoutMs: 100 }).timeoutMs, 100);
 });
 
 test('negative retries are refused', () => {
