@@ -2,6 +2,7 @@
 
 // The settings every environment starts from.
 const defaults = Object.freeze({
+  retries: 3,
   timeoutMs: 5000,
 });
 
