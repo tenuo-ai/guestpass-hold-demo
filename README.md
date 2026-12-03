@@ -1,6 +1,6 @@
 # Debug a failing GitHub Actions job with Claude Code
 
-This repository has one test. It passes on a Mac and fails on the Linux runner. When the job fails, it keeps its runner for a few minutes and lets your AI agent look at the failure where it happened: the files and the exact commands the workflow lists, and nothing else.
+This repository has a test that passes on your machine and fails on the GitHub Actions runner, and the job log does not say why. When the job fails, it keeps its runner for a few minutes and lets your AI agent look at the failure where it happened: the files and the exact commands the workflow lists, and nothing else.
 
 There is no SSH and no shell. Your agent connects with a key you made, and the job uploads a signed record of every file it read and every command it ran.
 
@@ -41,9 +41,9 @@ npm install -g @tenuo/guestpass
 
    Only your key can use that line, so it can sit in a public log. Keep the `Host evidence key:` value that `guestpass connect` prints on stderr to verify the record afterward.
 
-5. **Ask.** For example: *"The test passes on my Mac and fails on this runner. Find out why."* Your agent can rerun the test on the runner, list `src`, and read the source and the test output. When it has the answer it calls `guestpass_done`, and the job ends.
+5. **Ask.** For example: *"The test passes on my machine and fails on this runner. Find out why."* Your agent can rerun the tests on the runner, look at the git history there, and read the source, the generated file and the test output. When it has the answer it calls `guestpass_done`, and the job ends.
 
-The answer, if you want to check your agent: `src/index.js` asks for `./Config` and the file is `src/config.js`. A Mac's disk does not tell the two apart. Linux does.
+The answer, if you want to check your agent: the log only says an expected entry is missing from the About screen's list of changes. `scripts/changes.js` builds that list from `git log`, and `actions/checkout` fetches a single commit by default, so on the runner the history has one entry. `git log` on the runner shows it. The fix is `fetch-depth: 0` on the checkout step.
 
 ## What your agent gets
 
@@ -57,18 +57,19 @@ The workflow says it, in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
     admit: ${{ vars.GUESTPASS_KEY }}
     read: |
       package.json
-      src/index.js
-      src/config.js
-      test/settings.test.js
+      scripts/changes.js
+      src/about.js
+      test/about.test.js
+      dist/changes.json
       test-output.log
     run: |
-      ["node","--test"]
-      ["ls","-la","src"]
+      ["npm","test"]
+      ["git","log","--oneline","-5"]
       ["node","--version"]
     minutes: 15
 ```
 
-- **Files:** the five listed, as they are on the runner after the failure.
+- **Files:** the six listed, as they are on the runner after the failure.
 - **Commands:** the three listed, word for word. Each runs offline, in a sandbox, without the job's secrets in its environment.
 - **Time:** until your agent says it is done, or 15 minutes.
 - **Who:** the key in `GUESTPASS_KEY`. Nobody approves the connection, because you named the key beforehand.
@@ -79,7 +80,7 @@ It fits a failure you can describe before it happens:
 
 - a flaky test, rerun on the runner with debug flags;
 - logs, JUnit files and dumps the job left behind;
-- a build or test that fails only on the Linux runner.
+- a build or test that fails only on the runner.
 
 It does not fit open-ended exploring. The files and commands are written in the workflow before the job runs, commands have no network, and they do not reach the job's service containers. If you need a shell on the runner, this is not one.
 
