@@ -8,10 +8,8 @@ branding:
   color: blue
 
 # A thin entry point. The work is done by the action of the same name in
-# tenuo-ai/guestpass, pinned to one commit. No release has that action yet
-# (v0.1.9 is older), so at this commit it builds guestpass on the runner,
-# which takes about four minutes. A release bundles the Linux binaries:
-# pin the release's commit here once there is one.
+# tenuo-ai/guestpass, pinned to the commit of a release. A release bundles
+# the Linux and macOS binaries, so nothing is built on the runner.
 inputs:
   admit:
     description: >
@@ -54,7 +52,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: tenuo-ai/guestpass/actions/hold@b64cfee055e2f07c5e2913aa369e2a7ed6646a58 # main, 2026-12-03
+    - uses: tenuo-ai/guestpass/actions/hold@b3a6f16017bf3201fc1cbc01da5efafbd6f64923 # v0.1.11
       with:
         admit: ${{ inputs.admit }}
         read: ${{ inputs.read }}
