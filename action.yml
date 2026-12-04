@@ -21,6 +21,26 @@ inputs:
     description: Files to offer, one to a line, as paths inside `project`.
     required: false
     default: ""
+  list:
+    description: >
+      Folders whose file names the guest may list, one to a line, three
+      levels deep (`.` for all of `project`). Names only: a file is read
+      when `read` offers it.
+    required: false
+    default: ""
+  env-info:
+    description: >
+      `true` to offer facts about the runner: its system and architecture,
+      and the versions of the tools the project uses, such as Node and npm.
+    required: false
+    default: "false"
+  allow-requests:
+    description: >
+      `true` to let your agent ask for one more file, folder listing or exact
+      command while the runner is kept. Its guestpass asks you in the
+      agent's own window, such as Claude Code's, and a yes adds the item.
+    required: false
+    default: "false"
   run:
     description: >
       Commands to offer, one to a line, each a JSON array of its exact
@@ -56,6 +76,9 @@ runs:
       with:
         admit: ${{ inputs.admit }}
         read: ${{ inputs.read }}
+        list: ${{ inputs.list }}
+        env-info: ${{ inputs.env-info }}
+        allow-requests: ${{ inputs.allow-requests }}
         run: ${{ inputs.run }}
         project: ${{ inputs.project }}
         minutes: ${{ inputs.minutes }}

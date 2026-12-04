@@ -4,7 +4,7 @@ This repository has a test that passes on your machine and fails on the GitHub A
 
 There is no SSH and no shell. Your agent connects with a key you made, and the job uploads a signed record of every file it read and every command it ran.
 
-> **Pre-release.** The step is `guestpass hold`, from [guestpass](https://github.com/tenuo-ai/guestpass). No guestpass release includes it yet, so the step builds guestpass on the runner first, which takes about four minutes before the connect line appears. A release will bundle the binary.
+The step is `guestpass hold`, from [guestpass](https://github.com/tenuo-ai/guestpass), pinned to a release that bundles its binary, so the connect line appears as soon as the test fails.
 
 ## Try it
 
@@ -41,7 +41,7 @@ npm install -g @tenuo/guestpass
 
    Only your key can use that line, so it can sit in a public log. Keep the `Host evidence key:` value that `guestpass connect` prints on stderr to verify the record afterward.
 
-5. **Ask.** For example: *"The test passes on my machine and fails on this runner. Find out why."* Your agent can rerun the tests on the runner, look at the git history there, and read the source, the generated file and the test output. When it has the answer it calls `guestpass_done`, and the job ends.
+5. **Ask.** For example: *"The test passes on my machine and fails on this runner. Find out why."* Your agent can see the project's layout and the runner's tool versions, rerun the tests, look at the git history there, and read the source, the generated file and the test output. If it needs something more, it asks you in its own window, and a yes adds it. When it has the answer it calls `guestpass_done`, and the job ends.
 
 The answer, if you want to check your agent: the log only says an expected entry is missing from the About screen's list of changes. `scripts/changes.js` builds that list from `git log`, and `actions/checkout` fetches a single commit by default, so on the runner the history has one entry. `git log` on the runner shows it. The fix is `fetch-depth: 0` on the checkout step.
 
@@ -55,6 +55,9 @@ The workflow says it, in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
   uses: ./
   with:
     admit: ${{ vars.GUESTPASS_KEY }}
+    list: .
+    env-info: true
+    allow-requests: true
     read: |
       package.json
       scripts/changes.js
@@ -69,8 +72,10 @@ The workflow says it, in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
     minutes: 15
 ```
 
-- **Files:** the six listed, as they are on the runner after the failure.
+- **Files:** the six listed, as they are on the runner after the failure, and the names of the project's files (`list: .`).
 - **Commands:** the three listed, word for word. Each runs offline, in a sandbox, without the job's secrets in its environment.
+- **Facts about the runner** (`env-info`): its system and the versions of Node and npm there.
+- **One more, on your yes** (`allow-requests`): a file, folder listing or exact command your agent asks for. Claude Code shows you the question; Accept adds it, Decline refuses it. Every request and answer is in the record.
 - **Time:** until your agent says it is done, or 15 minutes.
 - **Who:** the key in `GUESTPASS_KEY`. Nobody approves the connection, because you named the key beforehand.
 
@@ -82,11 +87,11 @@ It fits a failure you can describe before it happens:
 - logs, JUnit files and dumps the job left behind;
 - a build or test that fails only on the runner.
 
-It does not fit open-ended exploring. The files and commands are written in the workflow before the job runs, commands have no network, and they do not reach the job's service containers. If you need a shell on the runner, this is not one.
+It does not fit open-ended exploring. What your agent can use is written in the workflow, plus what you approve one item at a time. Commands have no network, and they do not reach the job's service containers. If you need a shell on the runner, this is not one.
 
 | | guestpass hold | tmate, Upterm |
 |---|---|---|
-| What you get | Listed files and exact commands, used by your AI agent | An interactive SSH shell |
+| What you get | Listed files and exact commands, and one more on your yes, used by your AI agent | An interactive SSH shell |
 | The job's secrets | Not in a command's environment | In the shell's environment |
 | Network from the runner | Commands run offline | As the job has it |
 | Who can connect | The key you named | Whoever has the address, unless you limit it to keys |
@@ -120,15 +125,18 @@ Add the step after the steps that can fail, and list what you would want to look
   uses: tenuo-ai/guestpass/actions/hold@COMMIT_OF_A_RELEASE
   with:
     admit: ${{ vars.GUESTPASS_KEY }}
+    list: .
+    env-info: true
+    allow-requests: true
     read: |
       test-results/junit.xml
     run: |
       ["npm","test"]
 ```
 
-The step runs on Linux runners. The full reference is in the [guestpass guide](https://github.com/tenuo-ai/guestpass/blob/main/docs/multi-user-sharing.md#after-a-failed-ci-job).
+The step runs on Linux and macOS runners. The full reference is in the [CI debugging guide](https://github.com/tenuo-ai/guestpass/blob/main/docs/ci-debugging.md).
 
-[`action.yml`](action.yml) at the root of this repository is the same step as a thin entry point, pinned to one guestpass commit.
+[`action.yml`](action.yml) at the root of this repository is the same step as a thin entry point, pinned to a guestpass release.
 
 ## License
 
