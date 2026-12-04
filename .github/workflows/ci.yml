@@ -27,13 +27,17 @@ jobs:
           npm test 2>&1 | tee test-output.log
 
       # Only after a failure: the runner is kept, and the key named in the
-      # repository variable GUESTPASS_KEY may read these files and run
-      # these commands on it. Nothing else.
+      # repository variable GUESTPASS_KEY may list the project, see the
+      # runner's tool versions, read these files and run these commands on
+      # it, and ask you for one more. Nothing else.
       - name: Keep the runner for my agent
         if: failure()
         uses: ./
         with:
           admit: ${{ vars.GUESTPASS_KEY }}
+          list: .
+          env-info: true
+          allow-requests: true
           read: |
             package.json
             scripts/changes.js
