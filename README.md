@@ -21,9 +21,11 @@ npm install -g @tenuo/guestpass
    guestpass identity --out ~/.guestpass/ci.key
    ```
 
-2. **Name that key in the repository.** Fork this repository, then set the variable. A public key is not a secret.
+2. **Fork it and name that key.** A fork starts with its workflows turned off: open your fork's **Actions** tab and enable them. Then set the variable in your fork. A public key is not a secret.
 
    ```sh
+   gh repo fork tenuo-ai/guestpass-hold-demo --clone && cd guestpass-hold-demo
+   gh repo set-default YOUR_GITHUB_NAME/guestpass-hold-demo
    gh variable set GUESTPASS_KEY --body "PUBLIC_KEY_FROM_STEP_1"
    ```
 
@@ -52,7 +54,7 @@ The workflow says it, in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 ```yaml
 - name: Keep the runner for my agent
   if: failure()
-  uses: ./
+  uses: tenuo-ai/guestpass/actions/hold@COMMIT_OF_A_RELEASE
   with:
     admit: ${{ vars.GUESTPASS_KEY }}
     list: .
@@ -135,8 +137,6 @@ Add the step after the steps that can fail, and list what you would want to look
 ```
 
 The step runs on Linux and macOS runners. The full reference is in the [CI debugging guide](https://github.com/tenuo-ai/guestpass/blob/main/docs/ci-debugging.md).
-
-[`action.yml`](action.yml) at the root of this repository is the same step as a thin entry point, pinned to a guestpass release.
 
 ## License
 
